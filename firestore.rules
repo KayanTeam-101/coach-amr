@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isCoach() {
+      return signedIn() && request.auth.token.role == 'coach';
+    }
+    function owns(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+    function coachOf(uid) {
+      return isCoach()
+        && exists(/databases/$(database)/documents/users/$(uid))
+        && get(/databases/$(database)/documents/users/$(uid)).data.coachUid == request.auth.uid;
+    }
+    function validProfileCreate(uid) {
+      return owns(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.role == 'trainee'
+        && request.resource.data.coachUid == null
+        && request.resource.data.email is string
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.age is int
+        && request.resource.data.age >= 13
+        && request.resource.data.age <= 100
+        && request.resource.data.country is string
+        && request.resource.data.city is string
+        && request.resource.data.createdAt is string
+        && (!('weightKg' in request.resource.data) || (request.resource.data.weightKg is number && request.resource.data.weightKg > 0 && request.resource.data.weightKg <= 500))
+        && request.resource.data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'age', 'weightKg', 'country', 'city',
+          'planKey', 'role', 'coachUid', 'createdAt', 'serverCreatedAt'
+        ]);
+    }
+    function validProfileUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+        'displayName', 'age', 'weightKg', 'country', 'city', 'planKey', 'updatedAt'
+      ])
+      && request.resource.data.role == resource.data.role
+      && request.resource.data.coachUid == resource.data.coachUid
+      && request.resource.data.uid == resource.data.uid
+      && request.resource.data.displayName is string
+      && request.resource.data.displayName.size() >= 2
+      && request.resource.data.age is int
+      && request.resource.data.age >= 13
+      && request.resource.data.age <= 100
+      && request.resource.data.country is string
+      && request.resource.data.city is string
+      && (!('weightKg' in request.resource.data) || request.resource.data.weightKg == null || (request.resource.data.weightKg is number && request.resource.data.weightKg > 0 && request.resource.data.weightKg <= 500));
+    }
+
+    match /users/{uid} {
+      allow create: if validProfileCreate(uid);
+      allow get: if owns(uid) || (isCoach() && resource.data.coachUid == request.auth.uid);
+      allow list: if isCoach() && resource.data.coachUid == request.auth.uid;
+      allow update: if owns(uid) && validProfileUpdate();
+      allow delete: if false;
+
+      match /mealLogs/{logId} {
+        allow read: if owns(uid) || coachOf(uid);
+        allow create: if owns(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.foodName is string
+          && request.resource.data.grams is number
+          && request.resource.data.grams > 0
+          && request.resource.data.grams <= 5000
+          && request.resource.data.calories is number
+          && request.resource.data.calories >= 0
+          && request.resource.data.protein is number
+          && request.resource.data.protein >= 0
+          && request.resource.data.carbs is number
+          && request.resource.data.carbs >= 0
+          && request.resource.data.fat is number
+          && request.resource.data.fat >= 0;
+        allow update: if owns(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.grams is number
+          && request.resource.data.grams > 0
+          && request.resource.data.grams <= 5000;
+        allow delete: if owns(uid);
+      }
+
+      match /workoutLogs/{logId} {
+        allow read: if owns(uid) || coachOf(uid);
+        allow create, update: if owns(uid)
+          && request.resource.data.uid == uid
+          && request.resource.data.completedExercises is int
+          && request.resource.data.totalExercises is int
+          && request.resource.data.completedExercises >= 0
+          && request.resource.data.totalExercises >= request.resource.data.completedExercises
+          && request.resource.data.title is string
+          && request.resource.data.date is string
+          && request.resource.data.completed is bool;
+        allow delete: if owns(uid);
+      }
+
+      match /plans/{planId} {
+        allow read: if owns(uid) || coachOf(uid);
+        allow create, update: if coachOf(uid)
+          && planId in ['mealPlan', 'workoutPlan']
+          && request.resource.data.id == planId
+          && request.resource.data.title is string
+          && request.resource.data.updatedAt is string
+          && request.resource.data.keys().hasOnly(['id', 'title', 'note', 'exercises', 'meals', 'nutritionTargets', 'updatedAt'])
+          && (!('note' in request.resource.data) || request.resource.data.note is string)
+          && (!('exercises' in request.resource.data) || request.resource.data.exercises is list)
+          && (!('meals' in request.resource.data) || request.resource.data.meals is list)
+          && (!('nutritionTargets' in request.resource.data) || (request.resource.data.nutritionTargets is map && request.resource.data.nutritionTargets.keys().hasOnly(['calories', 'protein', 'carbs', 'fat'])));
+        allow delete: if coachOf(uid);
+      }
+
+      match /progress/{progressId} {
+        allow read: if owns(uid) || coachOf(uid);
+        allow create, update: if owns(uid);
+        allow delete: if owns(uid);
+      }
+    }
+
+    match /coaches/{coachUid}/settings/{settingId} {
+      allow read: if owns(coachUid) && isCoach();
+      allow write: if false;
+    }
+
+    match /appSettings/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
