@@ -29,7 +29,7 @@ export function LandingPage() {
       <div className="hero-visual reveal">
         <div className="hero-image-wrap"><img src="/assets/hero-gym.png" alt="لقطة تدريب داخل صالة رياضية حديثة"/><div className="hero-image-shade"/></div><img className="hero-pulse-svg" src="/assets/pulse-orbit.svg" alt="" aria-hidden="true"/>
         <div className="hero-floating-card float-card-one"><div className="mini-icon lime"><Activity size={18}/></div><div><small>استمرارية تصنع الفرق</small><strong>خطوة وراء خطوة</strong></div></div>
-        <div className="hero-floating-card float-card-two"><div className="ring-visual"><span>AMR</span></div><div><small>خطتك الشخصية</small><strong>تدريب • تغذية • تقدم</strong></div></div>
+        <div className="hero-floating-card float-card-two "><div className="ring-visual"><span>AMR</span></div><div><small>خطتك الشخصية</small><strong>تدريب • تغذية • تقدم</strong></div></div>
         <div className="hero-vertical-tag">BUILT FOR YOUR NEXT LEVEL</div>
       </div>
       <div className="hero-bottom-line"><span>01 / TRAINING SYSTEM</span><span>SCROLL TO EXPLORE <ArrowDown size={13}/></span></div>

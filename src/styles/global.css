@@ -99,8 +99,10 @@ img { max-width: 100%; display: block; }
 .hero-image-shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(9,10,13,.52), transparent 56%), linear-gradient(0deg, rgba(9,10,13,.28), transparent 50%); }
 .hero-visual::before { content: ''; position: absolute; width: 270px; height: 270px; background: rgba(212,255,69,.16); filter: blur(90px); border-radius: 50%; right: -35px; top: 50px; z-index: 0; }
 .hero-floating-card { position: absolute; display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,.15); background: rgba(21,23,28,.72); box-shadow: 0 15px 45px rgba(0,0,0,.35); backdrop-filter: blur(20px); z-index: 2; }
-.float-card-one { right: -30px; top: 82px; }
-.float-card-two { left: -24px; bottom: 50px; }
+.float-card-one { right: -30px; top: 82px; animation: fade 2s ease-in-out infinite;}
+.float-card-two { left: -24px; bottom: 50px;animation: fade 2s ease-in-out infinite; }
+@keyframes fade { 0% { opacity: 0.5; transform: translateY(5px); } 50% { opacity: 1; transform: translateY(0); } 100% { opacity: 0.5; transform: translateY(5px); }
+}
 .hero-floating-card small { display: block; color: #969aa3; font-size: 9px; }
 .hero-floating-card strong { display: block; font-size: 11px; margin-top: 3px; }
 .mini-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 11px; }
